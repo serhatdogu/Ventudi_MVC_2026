@@ -72,6 +72,40 @@
         </div>
     </section>
 
+
+
+    <!-- KELİME TAHMİN OYUNU -->
+    <section class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="content-box p-4 shadow-sm h-100">
+                    <h3>Kelime Tahmin Oyunu</h3>
+                    <p>Harf seçerek kelimeyi tahmin edin. Her yanlış tahmin bir hakkınızı azaltır.</p>
+
+                    <div class="mb-3">
+                        <div id="guessWord" class="d-flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div id="gameMessage" class="text-muted"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div id="letterButtons" class="d-flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <span>Hakkınız: </span><strong id="remainingChances">6</strong>
+                    </div>
+
+                    <button id="resetGame" type="button" class="btn btn-outline-primary">
+                        Yeni Oyun
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
     <!-- İLETİŞİM FORMU (CARD) -->
     <section class="container my-5">
         <div class="row justify-content-center">
@@ -142,4 +176,98 @@
         interval: 2000,
         pause: 'hover'
     });
+
+    var words = ['VENTUDI', 'YAZILIM', 'TASARIM', 'MVC', 'KODLAMA', 'TURKIYE'];
+    var selectedWord = '';
+    var guessedLetters = [];
+    var remainingChances = 6;
+    var gameOver = false;
+
+    function setMessage(text) {
+        document.getElementById('gameMessage').textContent = text;
+    }
+
+    function updateGuessWord() {
+        var display = selectedWord.split('').map(function (letter) {
+            return guessedLetters.includes(letter) ? letter : '_';
+        });
+
+        document.getElementById('guessWord').innerHTML = display.map(function (letter) {
+            return '<div class="border rounded px-3 py-2 text-center fw-bold bg-light">' + letter + '</div>';
+        }).join('');
+
+        document.getElementById('remainingChances').textContent = remainingChances;
+
+        if (display.indexOf('_') === -1) {
+            setMessage('Tebrikler! Kelimeyi doğru bildiniz.');
+            gameOver = true;
+            disableLetterButtons();
+        } else if (remainingChances <= 0) {
+            setMessage('Hakkınız bitti. Doğru kelime: ' + selectedWord);
+            gameOver = true;
+            disableLetterButtons();
+        }
+    }
+
+    function disableLetterButtons() {
+        document.querySelectorAll('#letterButtons button').forEach(function (button) {
+            button.disabled = true;
+            button.classList.add('disabled');
+        });
+    }
+
+    function chooseLetter(letter) {
+        if (gameOver) {
+            return;
+        }
+
+        var button = document.querySelector('#letterButtons button[data-letter="' + letter + '"]');
+        if (button) {
+            button.disabled = true;
+            button.classList.add('disabled');
+        }
+
+        if (selectedWord.indexOf(letter) !== -1) {
+            guessedLetters.push(letter);
+            setMessage('Doğru! "' + letter + '" harfi kelimede var.');
+        } else {
+            remainingChances -= 1;
+            setMessage('Yanlış! "' + letter + '" harfi kelimede yok.');
+        }
+
+        updateGuessWord();
+    }
+
+    function renderLetterButtons() {
+        var letters = 'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'.split('');
+        var container = document.getElementById('letterButtons');
+        container.innerHTML = '';
+
+        letters.forEach(function (letter) {
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'btn btn-outline-secondary btn-sm';
+            button.style.minWidth = '42px';
+            button.textContent = letter;
+            button.dataset.letter = letter;
+            button.addEventListener('click', function () {
+                chooseLetter(letter);
+            });
+            container.appendChild(button);
+        });
+    }
+
+    function resetGame() {
+        selectedWord = words[Math.floor(Math.random() * words.length)];
+        guessedLetters = [];
+        remainingChances = 6;
+        gameOver = false;
+        renderLetterButtons();
+        updateGuessWord();
+        setMessage('Harf seçerek kelimeyi tahmin edin.');
+    }
+
+    document.getElementById('resetGame').addEventListener('click', resetGame);
+    resetGame();
+</script>
 <?php include 'app/Views/layouts/footer.php'; ?>
